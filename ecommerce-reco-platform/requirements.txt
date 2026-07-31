@@ -1,0 +1,20 @@
+# TODO: installe et fixe les versions au fur et a mesure
+# --- Data pipeline ---
+# pandas
+# duckdb
+# apache-airflow
+# dbt-core
+# dbt-duckdb
+# --- ML ---
+# scipy
+# implicit
+# prophet
+# xgboost
+# scikit-learn
+# joblib
+# --- API ---
+# fastapi
+# uvicorn[standard]
+# --- Tests ---
+# pytest
+# pytest-mock

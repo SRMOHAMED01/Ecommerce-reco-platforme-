@@ -1,0 +1,30 @@
+# =====================================================================
+# FICHIER : infra/github-workflows/ci-cd.yml
+# A DEPLACER VERS : .github/workflows/ci-cd.yml (racine du repo)
+# =====================================================================
+#
+# name: CI/CD
+# on: { push: { branches: [main] }, pull_request: { branches: [main] } }
+# jobs:
+#   test:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-python@v5
+#         with: { python-version: "3.11" }
+#       - run: pip install -r requirements.txt -r backend/requirements.txt
+#       - run: pytest tests/
+#   build-and-push:
+#     needs: test
+#     runs-on: ubuntu-latest
+#     if: github.ref == 'refs/heads/main'
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: docker/login-action@v3
+#         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+#       - uses: docker/build-push-action@v5
+#         with: { context: ., file: infra/Dockerfile.backend, push: true, tags: "ghcr.io/${{ github.repository }}/backend:latest" }
+#
+# COMMANDE : push sur une branche, onglet "Actions" du repo GitHub
+
+# Ecris le YAML complet ici.

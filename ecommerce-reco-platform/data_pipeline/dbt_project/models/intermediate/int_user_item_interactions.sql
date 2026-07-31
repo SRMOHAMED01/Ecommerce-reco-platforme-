@@ -1,0 +1,25 @@
+-- =====================================================================
+-- FICHIER : int_user_item_interactions.sql -- LE MODELE PIVOT
+-- =====================================================================
+-- RELATION : LIT stg_order_items, stg_orders, stg_customers.
+-- ECRIT/ALIMENTE fact_interactions.sql (mart), lu ensuite par
+-- ml/recommendation/train.py -- c'est le SEUL modele que le moteur de
+-- reco regarde. Si ce fichier est faux, tout le systeme de reco est faux.
+--
+-- CE QUE TU DOIS ECRIRE
+-- ------------------------
+-- select
+--     c.customer_unique_id as user_id,
+--     oi.product_id as item_id,
+--     'purchase' as interaction_type,
+--     oi.price as interaction_value,
+--     o.purchased_at as interaction_ts
+--
+-- from {{ ref('stg_order_items') }} oi
+-- join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
+-- join {{ ref('stg_customers') }} c on o.customer_id = c.customer_id
+--
+-- COMMANDE POUR TESTER
+-- ----------------------
+-- dbt run --select int_user_item_interactions
+-- select count(distinct user_id), count(distinct item_id) from int_user_item_interactions;

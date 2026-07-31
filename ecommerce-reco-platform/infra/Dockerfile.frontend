@@ -1,0 +1,17 @@
+# =====================================================================
+# FICHIER : infra/Dockerfile.frontend -- build multi-stage
+# =====================================================================
+# FROM node:20-alpine AS build
+# WORKDIR /app
+# COPY package*.json .
+# RUN npm install
+# COPY . .
+# RUN npm run build
+#
+# FROM nginx:alpine
+# COPY --from=build /app/dist /usr/share/nginx/html
+# EXPOSE 80
+#
+# COMMANDE : docker build -f infra/Dockerfile.frontend -t ecommerce-frontend ../frontend
+
+# Ecris le Dockerfile complet ici.

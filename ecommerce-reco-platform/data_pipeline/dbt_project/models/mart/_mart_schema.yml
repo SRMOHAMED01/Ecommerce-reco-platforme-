@@ -1,0 +1,30 @@
+# FICHIER : _mart_schema.yml -- tests de qualite sur les tables mart
+#
+# CE QUE TU DOIS ECRIRE
+# ------------------------
+# version: 2
+# models:
+#   - name: fact_interactions
+#     columns:
+#       - name: user_id
+#         tests: [not_null]
+#       - name: item_id
+#         tests: [not_null]
+#       - name: interaction_value
+#         tests: [not_null]
+#   - name: dim_product
+#     columns:
+#       - name: product_id
+#         tests: [unique, not_null]
+#   - name: fact_sales
+#     columns:
+#       - name: price
+#         tests: [not_null]
+#
+# POURQUOI : si fact_interactions contient des user_id/item_id nulls,
+# le moteur de reco plantera de maniere confuse en Phase ML -- attraper
+# ca ici, avec un message dbt clair, coute infiniment moins cher.
+#
+# COMMANDE : dbt test --select mart.*
+
+# Ecris le YAML complet ici.

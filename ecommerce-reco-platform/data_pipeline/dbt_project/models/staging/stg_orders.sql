@@ -1,0 +1,18 @@
+-- =====================================================================
+-- FICHIER : stg_orders.sql -- nettoie raw.orders
+-- =====================================================================
+-- RELATION : lu par int_user_item_interactions.sql et
+-- int_product_sales_daily.sql (couche intermediate) pour la date d'achat
+-- et le filtre de statut valide.
+--
+-- CE QUE TU DOIS ECRIRE
+-- ------------------------
+-- select
+--     order_id,
+--     customer_id,
+--     order_status,
+--     cast(order_purchase_timestamp as timestamp) as purchased_at
+-- from {{ source('raw', 'orders') }}
+-- where order_status not in ('canceled', 'unavailable')
+--
+-- COMMANDE : dbt run --select stg_orders

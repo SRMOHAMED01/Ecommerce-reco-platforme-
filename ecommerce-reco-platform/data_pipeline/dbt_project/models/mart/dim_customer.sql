@@ -1,0 +1,5 @@
+-- FICHIER : dim_customer.sql -- dimension client
+-- RELATION : lit stg_customers, jointe par fact_sales.sql
+-- select distinct customer_unique_id as customer_id, customer_city, customer_state
+-- from {{ ref('stg_customers') }}
+-- COMMANDE : dbt run --select dim_customer

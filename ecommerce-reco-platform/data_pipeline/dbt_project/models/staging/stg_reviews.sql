@@ -1,0 +1,15 @@
+-- =====================================================================
+-- FICHIER : stg_reviews.sql -- nettoie raw.reviews
+-- =====================================================================
+-- RELATION : optionnel pour la V1 -- utile si tu veux enrichir plus
+-- tard int_user_item_interactions avec un signal de satisfaction.
+--
+-- CE QUE TU DOIS ECRIRE
+-- ------------------------
+-- select
+--     order_id,
+--     cast(review_score as integer) as review_score
+-- from {{ source('raw', 'reviews') }}
+-- where review_score is not null
+--
+-- COMMANDE : dbt run --select stg_reviews

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/raw/*.csv
+warehouse/*.duckdb
+ml/models/*.pkl
+!ml/models/.gitkeep
+data_pipeline/dbt_project/target/
+data_pipeline/dbt_project/dbt_packages/
+data_pipeline/dbt_project/logs/
+node_modules/
+dist/
+.env
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,16 @@
+# =====================================================================
+# FICHIER : infra/Dockerfile.backend
+# =====================================================================
+# FROM python:3.11-slim
+# WORKDIR /app
+# COPY backend/requirements.txt requirements-backend.txt
+# COPY requirements.txt requirements-root.txt
+# RUN pip install --no-cache-dir -r requirements-backend.txt -r requirements-root.txt
+# COPY backend/ .
+# COPY ml/ ./ml/          # le package ml/ complet -- backend l'importe directement
+# EXPOSE 8000
+# CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+#
+# COMMANDE : docker build -f infra/Dockerfile.backend -t ecommerce-backend ..
+
+# Ecris le Dockerfile complet ici.

@@ -1,0 +1,5 @@
+-- FICHIER : dim_product.sql -- dimension produit
+-- RELATION : lit stg_products. Lu par backend/app/routers/products.py
+-- (enrichit les item_id bruts retournes par le moteur de reco)
+-- select product_id, category_name from {{ ref('stg_products') }}
+-- COMMANDE : dbt run --select dim_product

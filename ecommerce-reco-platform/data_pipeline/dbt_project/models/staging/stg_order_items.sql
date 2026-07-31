@@ -1,0 +1,17 @@
+-- =====================================================================
+-- FICHIER : stg_order_items.sql -- nettoie raw.order_items
+-- =====================================================================
+-- RELATION : lu par int_user_item_interactions.sql,
+-- int_product_sales_daily.sql, et fact_sales.sql (mart).
+--
+-- CE QUE TU DOIS ECRIRE
+-- ------------------------
+-- select
+--     order_id,
+--     product_id,
+--     cast(price as double) as price,
+--     cast(freight_value as double) as freight_value
+-- from {{ source('raw', 'order_items') }}
+-- where price is not null and price > 0
+--
+-- COMMANDE : dbt run --select stg_order_items

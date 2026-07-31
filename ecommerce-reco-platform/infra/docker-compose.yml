@@ -1,0 +1,26 @@
+# =====================================================================
+# FICHIER : infra/docker-compose.yml -- orchestre backend + frontend
+# =====================================================================
+#
+# CE QUE TU DOIS ECRIRE
+# ------------------------
+# services:
+#   backend:
+#     build:
+#       context: ..
+#       dockerfile: infra/Dockerfile.backend
+#     ports: ["8000:8000"]
+#     volumes:
+#       - ../warehouse:/app/warehouse      # DuckDB partage
+#       - ../ml/models:/app/ml/models      # modeles entraines partages
+#
+#   frontend:
+#     build:
+#       context: ../frontend
+#       dockerfile: ../infra/Dockerfile.frontend
+#     ports: ["5173:80"]
+#     depends_on: [backend]
+#
+# COMMANDE : cd infra && docker compose up -d
+
+# Ecris le YAML complet ici.

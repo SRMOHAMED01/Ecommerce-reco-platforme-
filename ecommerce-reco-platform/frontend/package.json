@@ -1,0 +1,10 @@
+{
+  "name": "ecommerce-reco-frontend",
+  "private": true, "version": "0.0.1", "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "_comment_TODO": [
+    "npm create vite@latest . -- --template react",
+    "npm install axios react-router-dom recharts",
+    "npm install -D tailwindcss postcss autoprefixer && npx tailwindcss init -p"
+  ]
+}

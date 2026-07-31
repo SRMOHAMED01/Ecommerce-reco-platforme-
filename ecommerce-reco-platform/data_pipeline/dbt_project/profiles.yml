@@ -1,0 +1,17 @@
+# =====================================================================
+# FICHIER : profiles.yml -- connexion dbt -> DuckDB
+# (en usage normal vit dans ~/.dbt/profiles.yml, ici comme reference)
+# =====================================================================
+#
+# ecommerce_warehouse:
+#   target: dev
+#   outputs:
+#     dev:
+#       type: duckdb
+#       path: '../../warehouse/ecommerce.duckdb'
+#       threads: 4
+#
+# IMPORTANT : ce chemin doit etre EXACTEMENT le meme fichier .duckdb que
+# celui utilise par ingestion/*.py (ecriture) et ml/*/train.py (lecture).
+
+# Ecris la config YAML ici.

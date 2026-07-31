@@ -1,0 +1,24 @@
+-- =====================================================================
+-- FICHIER : stg_customers.sql -- nettoie raw.customers
+-- =====================================================================
+-- RELATION : lu par int_user_item_interactions.sql (user_id stable) et
+-- dim_customer.sql (mart).
+--
+-- POINT D'ATTENTION CRITIQUE
+-- ------------------------------
+-- Olist a customer_id (par COMMANDE, change a chaque commande du meme
+-- client) et customer_unique_id (STABLE). Utilise TOUJOURS
+-- customer_unique_id comme user_id dans int_user_item_interactions --
+-- sinon le moteur de reco croit que chaque commande vient d'un
+-- utilisateur different.
+--
+-- CE QUE TU DOIS ECRIRE
+-- ------------------------
+-- select
+--     customer_id,
+--     customer_unique_id,
+--     customer_city,
+--     customer_state
+-- from {{ source('raw', 'customers') }}
+--
+-- COMMANDE : dbt run --select stg_customers

@@ -1,0 +1,21 @@
+# =====================================================================
+# FICHIER : dbt_project.yml -- config globale dbt
+# =====================================================================
+#
+# CE QUE TU DOIS ECRIRE
+# ------------------------
+# name: 'ecommerce_warehouse'
+# version: '1.0.0'
+# config-version: 2
+# profile: 'ecommerce_warehouse'
+# model-paths: ["models"]
+# clean-targets: ["target", "dbt_packages"]
+# models:
+#   ecommerce_warehouse:
+#     staging: { +materialized: view }
+#     intermediate: { +materialized: table }
+#     mart: { +materialized: table }
+#
+# COMMANDE : cd data_pipeline/dbt_project && dbt debug
+
+# Ecris la config YAML ici.

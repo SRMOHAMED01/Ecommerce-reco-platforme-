@@ -1,0 +1,11 @@
+-- =====================================================================
+-- FICHIER : fact_interactions.sql -- LA TABLE QUE LE ML LIT DIRECTEMENT
+-- =====================================================================
+-- RELATION : reprend int_user_item_interactions telle quelle (couche
+-- mart = contrat d'interface stable). LUE PAR ml/recommendation/train.py
+-- (charge cette table entiere en pandas pour construire la matrice user-item).
+--
+-- select user_id, item_id, interaction_type, interaction_value, interaction_ts
+-- from {{ ref('int_user_item_interactions') }}
+--
+-- COMMANDE : dbt run --select fact_interactions && dbt test --select fact_interactions
