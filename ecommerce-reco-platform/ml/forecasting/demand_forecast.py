@@ -1,45 +1,36 @@
-"""
-=====================================================================
-FICHIER : ml/forecasting/demand_forecast.py
-ROLE    : Fonctions reutilisables de prevision (Prophet + XGBoost)
-=====================================================================
+"""Forecast units with four observations per weekday and a chronological holdout."""
+from datetime import date, timedelta
+from statistics import mean
 
-RELATION : importe par train.py et par backend/app/routers/forecast.py
-(qui charge les .pkl produits par train.py).
+LOOKBACK_DAYS = 28
+HOLDOUT_DAYS = 14
+MIN_HISTORY = LOOKBACK_DAYS + HOLDOUT_DAYS
 
-CE QUE TU DOIS ECRIRE
-------------------------
-1. train_prophet_model(df: pd.DataFrame) :
-   -- df doit avoir exactement [ds, y]
-   from prophet import Prophet
-   model = Prophet(weekly_seasonality=True, yearly_seasonality=False)
-   model.fit(df)
-   return model
 
-2. forecast_prophet(model, horizon_days: int = 30) -> pd.DataFrame :
-   future = model.make_future_dataframe(periods=horizon_days)
-   forecast = model.predict(future)
-   return forecast[['ds', 'yhat', 'yhat_lower', 'yhat_upper']].tail(horizon_days)
+def forecast_units(sales: dict[date, int], first_sale: date, as_of: date, horizon: int) -> dict | None:
+    if (as_of - first_sale).days + 1 < MIN_HISTORY:
+        return None
 
-3. build_lag_features(df) -> pd.DataFrame (alternative XGBoost) :
-   df = df.sort_values('sale_date').copy()
-   df['lag_7'] = df['daily_units_sold'].shift(7)
-   df['lag_14'] = df['daily_units_sold'].shift(14)
-   df['rolling_mean_7'] = df['daily_units_sold'].rolling(7).mean()
-   df['day_of_week'] = df['sale_date'].dt.dayofweek
-   df['is_weekend'] = df['day_of_week'].isin([5,6]).astype(int)
-   return df.dropna()
+    def project(cutoff: date, days: int) -> list[dict]:
+        weekly_history = [[] for _ in range(7)]
+        for offset in range(LOOKBACK_DAYS):
+            day = cutoff - timedelta(days=offset)
+            weekly_history[day.weekday()].append(sales.get(day, 0))
+        return [
+            {"date": day, "predicted_units": round(mean(weekly_history[day.weekday()]), 2)}
+            for day in (cutoff + timedelta(days=offset) for offset in range(1, days + 1))
+        ]
 
-4. train_xgboost_model(df_with_features) :
-   from xgboost import XGBRegressor
-   feature_cols = ['lag_7', 'lag_14', 'rolling_mean_7', 'day_of_week', 'is_weekend']
-   model = XGBRegressor(n_estimators=100, max_depth=4, learning_rate=0.1)
-   model.fit(df_with_features[feature_cols], df_with_features['daily_units_sold'])
-   return model
-
-5. evaluate_forecast(y_true, y_pred) -> dict :
-   from sklearn.metrics import mean_absolute_error, mean_squared_error
-   return {"mae": mean_absolute_error(y_true, y_pred), "rmse": mean_squared_error(y_true, y_pred, squared=False)}
-"""
-
-# Ecris ton code ici.
+    training_end = as_of - timedelta(days=HOLDOUT_DAYS)
+    holdout = project(training_end, HOLDOUT_DAYS)
+    reference = mean(sales.get(training_end - timedelta(days=offset), 0) for offset in range(LOOKBACK_DAYS))
+    points = project(as_of, horizon)
+    return {
+        "method": "weekday_average",
+        "as_of": as_of,
+        "points": points,
+        "projected_units": round(sum(point["predicted_units"] for point in points), 2),
+        "holdout_days": HOLDOUT_DAYS,
+        "mae": round(mean(abs(point["predicted_units"] - sales.get(point["date"], 0)) for point in holdout), 2),
+        "reference_mae": round(mean(abs(reference - sales.get(point["date"], 0)) for point in holdout), 2),
+    }

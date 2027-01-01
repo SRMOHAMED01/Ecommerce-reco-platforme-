@@ -1,33 +1,22 @@
-"""
-=====================================================================
-FICHIER : backend/app/routers/products.py
-ROLE    : CRUD produits basique pour la boutique demo
-=====================================================================
+from fastapi import APIRouter, HTTPException, Query
 
-RELATION : lit dim_product (via app.database.query()). Consomme par
-frontend/src/pages/Home.jsx et ProductDetail.jsx.
-
-CE QUE TU DOIS ECRIRE
-------------------------
-from fastapi import APIRouter, HTTPException
-from app.database import query
+from ..database import query
 
 router = APIRouter()
 
+
 @router.get("")
-def list_products():
-    return query("SELECT * FROM dim_product LIMIT 100")
+def list_products(limit: int = Query(24, ge=1, le=100), offset: int = Query(0, ge=0)):
+    return query(
+        """select * from analytics.dim_product
+           order by units_sold desc, product_id limit ? offset ?""",
+        [limit, offset],
+    )
+
 
 @router.get("/{product_id}")
 def get_product(product_id: str):
-    rows = query("SELECT * FROM dim_product WHERE product_id = ?", [product_id])
-    if not rows:
-        raise HTTPException(404, "Produit introuvable")
-    return rows[0]
-
-COMMANDE POUR TESTER
----------------------
-curl http://localhost:8000/api/products
-"""
-
-# Ecris ton code ici.
+    products = query("select * from analytics.dim_product where product_id = ?", [product_id])
+    if not products:
+        raise HTTPException(404, "Product not found.")
+    return products[0]

@@ -1,31 +1,19 @@
-"""
-=====================================================================
-FICHIER : backend/app/database.py
-ROLE    : Connexion DuckDB en LECTURE SEULE, partagee par tous les routers
-=====================================================================
+"""Read-only access to the warehouse published by the batch pipeline."""
+import os
+from pathlib import Path
 
-RELATION : LIT warehouse/ecommerce.duckdb (le meme fichier que dbt et
-ml/*/train.py utilisent). Ce backend n'ecrit JAMAIS dans DuckDB --
-seuls ingestion/*.py et dbt ecrivent.
-
-CE QUE TU DOIS ECRIRE
-------------------------
 import duckdb
+from fastapi import HTTPException
 
-DB_PATH = "../warehouse/ecommerce.duckdb"
+DEFAULT_WAREHOUSE = Path(__file__).resolve().parents[2] / "warehouse" / "ecommerce.duckdb"
 
-def query(sql: str, params: list = None) -> list[dict]:
-    con = duckdb.connect(DB_PATH, read_only=True)
+
+def query(sql: str, params: list | None = None) -> list[dict]:
+    path = Path(os.getenv("WAREHOUSE_PATH", str(DEFAULT_WAREHOUSE)))
     try:
-        result = con.execute(sql, params or [])
-        return result.fetch_df().to_dict(orient="records")
-    finally:
-        con.close()
-
-UTILISATION DANS LES ROUTERS
---------------------------------
-from app.database import query
-rows = query("SELECT * FROM dim_product WHERE product_id = ?", [product_id])
-"""
-
-# Ecris ton code ici.
+        with duckdb.connect(str(path), read_only=True) as connection:
+            result = connection.execute(sql, params or [])
+            columns = [column[0] for column in result.description]
+            return [dict(zip(columns, row)) for row in result.fetchall()]
+    except (duckdb.IOException, duckdb.CatalogException) as error:
+        raise HTTPException(503, "Warehouse unavailable. Build it before using the API.") from error
