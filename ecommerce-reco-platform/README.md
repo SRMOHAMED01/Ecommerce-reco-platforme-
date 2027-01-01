@@ -1,153 +1,75 @@
-# Ecommerce Reco Platform — Recommandation + prévision de demande
+# ShelfSignal
 
-Plateforme e-commerce démo : pipeline de données orchestré (Airflow +
-dbt) construit un modèle en étoile à partir du dataset Olist, un moteur
-de recommandation (collaborative filtering ALS) et un modèle de
-prévision de demande (Prophet/XGBoost) sont exposés via une API FastAPI,
-consommée par un frontend React avec dashboard admin.
+ShelfSignal helps a small merchant decide which products to surface to a shopper and whether available stock can cover expected demand. Both decisions use the same delivered-order history.
 
-C'est le projet **"systems engineering"** — profondeur infrastructure
-(pipeline batch, orchestration, modèle en étoile, MLOps) plutôt que
-profondeur algorithmique pure (voir le projet complémentaire
-`streaming-reco-lab` pour ça).
+## What the demo does
 
----
+- **Catalog and discovery.** Browse products, open a product detail page, and switch shopper profiles. Recommendations explain whether a product comes from a category the shopper buys or is popular across the store.
+- **Stock planning.** Pick a product and a 7-, 14-, or 28-day window. Enter units on hand to see the projected shortfall. The forecast shows its daily error on a 14-day holdout beside the error from a flat-average baseline.
+- **Reproducible data.** Start with built-in sample data or five Olist CSV files. The demo labels the source and forecasts forward from the last day in that dataset. Prices are historical median sale prices in BRL.
 
-## 1. Architecture
+## Run locally
 
-```
-Olist CSV ──► load_ecommerce_raw.py ──► raw.* (DuckDB)
-                                            │
-                                    dbt : staging → intermediate → mart
-                                            │
-                              int_user_item_interactions (PIVOT)
-                                            │
-                                   fact_interactions
-                                            │
-                        ┌───────────────────┴────────────────────┐
-                        ▼                                        ▼
-          ml/recommendation/train.py               ml/forecasting/train.py
-          (lit fact_interactions)          (lit int_product_sales_daily)
-                        │                                        │
-                        ▼                                        ▼
-          ml/models/reco_ecommerce.pkl        ml/models/forecast_{id}.pkl
-                        │                                        │
-                        └───────────────────┬────────────────────┘
-                                            ▼
-                      backend/app (FastAPI, port 8000)
-              recommendations.py / forecast.py / products.py / admin.py
-                                            │
-                                            ▼
-                          frontend (React, port 5173)
-              Home / ProductDetail / Cart / AdminDashboard
+Use Python 3.11+ and Node 22.12+.
+
+In PowerShell, run from this project directory:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m data_pipeline.build_warehouse --demo
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8000
 ```
 
----
+In a second terminal:
 
-## 2. Structure et rôle de chaque dossier
-
-```
-ecommerce-reco-platform/
-├── data/raw/                     # CSV Olist (non versionnés)
-├── data_pipeline/
-│   ├── ingestion/load_ecommerce_raw.py
-│   ├── dags/ecommerce_etl_pipeline.py
-│   └── dbt_project/models/
-│       ├── staging/              # 5 fichiers, 1 par table brute
-│       ├── intermediate/         # int_user_item_interactions (PIVOT)
-│       │                         # int_product_sales_daily
-│       └── mart/                 # dim_customer/product/date, fact_sales,
-│                                  # fact_interactions
-├── warehouse/                    # ecommerce.duckdb — fichier central
-├── ml/
-│   ├── recommendation/           # collaborative_filtering.py, train.py, serve.py
-│   └── forecasting/              # demand_forecast.py, train.py
-├── backend/app/                  # FastAPI : main, database, routers/
-├── frontend/src/                 # React : pages/, components/, api/
-├── infra/                        # Docker, CI/CD
-├── tests/
-└── README.md
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
 ```
 
----
+Open [the catalog](http://localhost:5173) or [the API docs](http://localhost:8000/docs). In the catalog, enter **demo-1**, **demo-2**, or **demo-3** to see different rankings. Open **Field Notebook**, click **Plan stock for this product**, and enter a stock count. Use an empty or unknown profile to see the popularity fallback.
 
-## 3. Relation entre les fichiers — la chaîne complète
+The synthetic data includes nine products and 84 calendar days. To build with Olist instead, place the five files listed in [data/NOTES.md](data/NOTES.md) under `data/raw/` and run the warehouse command without `--demo`. The Olist flow is designed for its CSV schema and has been verified with synthetic data in that shape. To use another warehouse file, set `WAREHOUSE_PATH` to the same absolute path when building the data and starting FastAPI.
 
-| Étape | Fichier | Lit | Écrit / Alimente |
-|---|---|---|---|
-| 1 | `load_ecommerce_raw.py` | CSV Olist | `raw.*` (5 tables) |
-| 2 | `stg_*.sql` (5 fichiers) | `raw.*` | vues `staging.stg_*` |
-| 3 | **`int_user_item_interactions.sql`** | tous les `stg_*` | table pivot — **fichier le plus important du projet** |
-| 3b | `int_product_sales_daily.sql` | `stg_order_items`, `stg_orders` | agrégat quotidien pour le forecasting |
-| 4 | `fact_interactions.sql` | `int_user_item_interactions` | table `mart.fact_interactions` |
-| 4b | `dim_*.sql`, `fact_sales.sql` | `stg_*` correspondants | dimensions et faits de reporting |
-| 5 | `ml/recommendation/train.py` | `mart.fact_interactions` | `reco_ecommerce.pkl` |
-| 5b | `ml/forecasting/train.py` | `intermediate.int_product_sales_daily` | `forecast_{product_id}.pkl` (plusieurs) |
-| 6 | `ml/recommendation/serve.py` | `reco_ecommerce.pkl` | fonction `get_recommendations()` |
-| 7 | `backend/app/routers/recommendations.py` | `serve.py` + `dim_product` (via `database.py`) | `GET /api/recommendations/{userId}` |
-| 7b | `backend/app/routers/forecast.py` | `forecast_*.pkl` + `demand_forecast.py` | `GET /api/forecast/{productId}` |
-| 7c | `backend/app/routers/admin.py` | métriques dans les `.pkl` | `GET /api/admin/metrics` |
-| 8 | `frontend/ProductCarousel.jsx` | `GET /api/recommendations/{userId}` | rangée de produits |
-| 8b | `frontend/DemandForecastChart.jsx` | `GET /api/forecast/{productId}` | courbe + intervalle de confiance |
-| 8c | `frontend/AdminDashboard.jsx` | `GET /api/admin/metrics` | KPIs du modèle |
+## Architecture
 
-**Différence clé avec un vrai microservice** : ici, contrairement à un
-projet séparant explicitement le service ML, `backend/app/routers/*.py`
-importe **directement** les fonctions Python de `ml/` (pas d'appel HTTP
-interne) — architecture plus simple, adaptée à un projet solo. Documente
-ce choix si on te demande "pourquoi pas un microservice ML séparé ?" :
-la réponse honnête est que la séparation HTTP n'apporte de valeur que si
-tu dois scaler indépendamment ces deux couches, ce qui n'est pas le cas
-ici.
-
----
-
-## 4. Ordre de développement — 8 phases
-
-1. **Setup** : télécharge Olist, inspecte en Pandas, note les anomalies (`data/NOTES.md`)
-2. **Ingestion** : `load_ecommerce_raw.py`, vérifie les 5 tables `raw.*`
-3. **dbt** : staging → intermediate (le pivot !) → mart, `dbt test` doit passer
-4. **Airflow** : le DAG, déclenchement manuel
-5. **ML** : notebook d'exploration → `collaborative_filtering.py`/`train.py`/`serve.py` (reco), puis `demand_forecast.py`/`train.py` (forecasting)
-6. **Backend** : `database.py` → routers un par un, testés via Swagger
-7. **Frontend** : `ProductCarousel.jsx` isolé d'abord → `Home.jsx` → reste des pages
-8. **Docker/CI-CD** : en dernier
-
----
-
-## 5. Démarrage rapide
-
-```bash
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt -r backend/requirements.txt --break-system-packages
-
-python data_pipeline/ingestion/load_ecommerce_raw.py
-cd data_pipeline/dbt_project && dbt run && dbt test && cd ../..
-
-cd ml/recommendation && python train.py && cd ../..
-cd ml/forecasting && python train.py && cd ../..
-
-cd backend && uvicorn app.main:app --reload --port 8000 &
-cd frontend && npm install && npm run dev
+```text
+Olist CSVs or demo generator
+  → transactional DuckDB ingestion into raw.*
+  → dbt staging, intermediate models and analytics marts
+  → read-only FastAPI routes
+  → React catalog and stock planner
 ```
 
-- **http://localhost:5173** — la boutique
-- **http://localhost:8000/docs** — Swagger API
+| Layer | Responsibility |
+| --- | --- |
+| `data_pipeline/` | Load the five files, filter delivered orders, use stable customer IDs, and validate the warehouse before replacing the existing file. |
+| `ml/recommendation/` | Rank by a shopper’s past category purchases, then by product popularity. Unknown profiles get a popularity ranking. |
+| `ml/forecasting/` | Average the last four observations for each weekday, treating days without sales as zero. Evaluate the weekday method and the flat average against the same two-week holdout. |
+| `backend/app/` | Read the warehouse and expose the catalog, recommendation reasons, and a demand projection with dates and error metrics. |
+| `frontend/` | Serve the catalog, product details, and stock planner. The Vite proxy keeps API calls same-origin during development and preview. |
 
----
+The planner shows a shortage estimate based on units on hand. Supplier lead times, incoming stock, and safety stock are outside the current calculation. Historical sales can also understate demand when inventory was unavailable.
 
-## 6. Limites connues (assumées)
+## Verification
 
-- **Cold start** : utilisateur inconnu → fallback sur items populaires
-- **Pas de vrai temps réel** : dataset Kaggle statique, DAG sans schedule automatique
-- **Pas de vraie authentification** : `user_id` saisi manuellement dans la navbar pour simuler différents profils
+From this directory, run `python -m pytest -q` with the project environment active. The integration fixture builds its own sample warehouse through dbt. From `frontend/`, run `npm run build` after installing dependencies.
 
----
+## Demo completion rubric
 
-## 7. CV
+The weights describe a portfolio demo with model comparisons, automated delivery, and a simple storefront flow.
 
-> Conception d'un pipeline de données end-to-end (Airflow, dbt, DuckDB,
-> modèle en étoile) et d'un moteur de recommandation (collaborative
-> filtering ALS) + prévision de demande (Prophet). API FastAPI et
-> frontend React avec dashboard admin exposant les métriques du modèle
-> (precision@k, MAE). Conteneurisé (Docker), CI/CD (GitHub Actions).
+| Milestone | Weight | Earned |
+| --- | ---: | ---: |
+| Reproducible ingestion, warehouse and data checks | 20 | 20 |
+| Catalog, API, planner and local demo flow | 20 | 20 |
+| Recommendation and forecast baselines with explanations | 15 | 15 |
+| Automated integration and regression tests | 10 | 10 |
+| Recommendation holdout evaluation and comparison against trained models | 15 | 0 |
+| Airflow scheduling, Docker and CI deployment | 15 | 0 |
+| Cart and simulated checkout | 5 | 0 |
+| **Total** | **100** | **65** |
+
+Airflow, infrastructure, and the original ALS and Prophet/XGBoost training files remain scaffolds for the milestones above.
