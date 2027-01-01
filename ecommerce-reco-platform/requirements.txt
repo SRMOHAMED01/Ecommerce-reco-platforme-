@@ -1,20 +1,4 @@
-# TODO: installe et fixe les versions au fur et a mesure
-# --- Data pipeline ---
-# pandas
-# duckdb
-# apache-airflow
-# dbt-core
-# dbt-duckdb
-# --- ML ---
-# scipy
-# implicit
-# prophet
-# xgboost
-# scikit-learn
-# joblib
-# --- API ---
-# fastapi
-# uvicorn[standard]
-# --- Tests ---
-# pytest
-# pytest-mock
+-r backend/requirements.txt
+dbt-duckdb~=1.10.0
+pytest>=8,<10
+httpx>=0.27,<1

@@ -1,24 +1,8 @@
--- =====================================================================
--- FICHIER : int_product_sales_daily.sql -- agregat quotidien pour le forecasting
--- =====================================================================
--- RELATION : LIT stg_order_items, stg_orders. CONSOMME EN AVAL par
--- ml/forecasting/train.py (lit directement cette table intermediate,
--- pas besoin d'une couche mart supplementaire ici).
---
--- CE QUE TU DOIS ECRIRE
--- ------------------------
--- select
---     date_trunc('day', o.purchased_at) as sale_date,
---     oi.product_id,
---     sum(oi.price) as daily_revenue,
---     count(*) as daily_units_sold
--- from {{ ref('stg_order_items') }} oi
--- join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
--- group by 1, 2
---
--- COMMANDE POUR TESTER
--- ----------------------
--- dbt run --select int_product_sales_daily
--- select product_id, sum(daily_units_sold) as total from int_product_sales_daily
--- group by 1 order by total desc limit 20;  -- utilise cette requete pour
--- choisir les produits a forecaster en priorite
+select
+    cast(orders.purchased_at as date) as sale_date,
+    items.product_id,
+    sum(items.price) as daily_revenue,
+    count(*) as daily_units_sold
+from {{ ref('stg_order_items') }} as items
+join {{ ref('stg_orders') }} as orders using (order_id)
+group by 1, 2

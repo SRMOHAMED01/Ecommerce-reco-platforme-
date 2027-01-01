@@ -1,15 +1,3 @@
--- =====================================================================
--- FICHIER : stg_products.sql -- nettoie raw.products
--- =====================================================================
--- RELATION : lu par dim_product.sql (mart).
---
--- CE QUE TU DOIS ECRIRE
--- ------------------------
--- select
---     product_id,
---     coalesce(product_category_name, 'unknown') as category_name
--- from {{ source('raw', 'products') }}
--- -- note: verifie en data/NOTES.md la proportion de valeurs nulles
--- -- avant de choisir 'unknown' comme valeur de remplacement
---
--- COMMANDE : dbt run --select stg_products
+select product_id, coalesce(product_category_name, 'Uncategorized') as category_name
+from {{ source('raw', 'products') }}
+where product_id is not null

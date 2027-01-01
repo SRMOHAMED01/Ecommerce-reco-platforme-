@@ -1,5 +1,6 @@
--- FICHIER : dim_customer.sql -- dimension client
--- RELATION : lit stg_customers, jointe par fact_sales.sql
--- select distinct customer_unique_id as customer_id, customer_city, customer_state
--- from {{ ref('stg_customers') }}
--- COMMANDE : dbt run --select dim_customer
+select
+    customer_unique_id as user_id,
+    arg_max(customer_city, customer_id) as representative_city,
+    arg_max(customer_state, customer_id) as representative_state
+from {{ ref('stg_customers') }}
+group by 1

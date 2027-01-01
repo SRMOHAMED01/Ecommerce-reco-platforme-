@@ -9,7 +9,9 @@ ml/models/*.pkl
 data_pipeline/dbt_project/target/
 data_pipeline/dbt_project/dbt_packages/
 data_pipeline/dbt_project/logs/
+data_pipeline/dbt_project/.user.yml
 node_modules/
+.npm-cache/
 dist/
 .env
 .vscode/

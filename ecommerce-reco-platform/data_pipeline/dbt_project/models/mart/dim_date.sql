@@ -1,10 +1,10 @@
--- FICHIER : dim_date.sql -- dimension calendrier generee
--- RELATION : dimension autonome (pas de source brute), utile pour tout
--- futur reporting par semaine/mois.
--- select
---     d as date_day, extract(year from d) as year, extract(month from d) as month,
---     extract(week from d) as week, extract(dow from d) as day_of_week,
---     case when extract(dow from d) in (0,6) then true else false end as is_weekend
--- from generate_series(date '2016-01-01', date '2019-12-31', interval '1 day') as t(d)
--- -- adapte la plage a la vraie plage de dates Olist (verifie en Phase 0)
--- COMMANDE : dbt run --select dim_date
+select
+    cast(calendar.day as date) as date_day,
+    extract(year from calendar.day) as year,
+    extract(month from calendar.day) as month,
+    extract(isodow from calendar.day) as day_of_week
+from (
+    select min(purchased_at)::date as first_day, max(purchased_at)::date as last_day
+    from {{ ref('stg_orders') }}
+) as bounds
+cross join lateral generate_series(bounds.first_day, bounds.last_day, interval 1 day) as calendar(day)

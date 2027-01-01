@@ -1,10 +1,11 @@
--- FICHIER : fact_sales.sql -- table de faits ventes (grain = order_item)
--- RELATION : lit stg_order_items, stg_orders, stg_customers. Jointe aux
--- dimensions dim_customer/dim_product/dim_date pour du reporting.
--- select
---     oi.order_id, c.customer_unique_id as customer_id, oi.product_id,
---     date_trunc('day', o.purchased_at) as date_day, oi.price, oi.freight_value
--- from {{ ref('stg_order_items') }} oi
--- join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
--- join {{ ref('stg_customers') }} c on o.customer_id = c.customer_id
--- COMMANDE : dbt run --select fact_sales
+select
+    items.order_id,
+    items.order_item_id,
+    customers.customer_unique_id as user_id,
+    items.product_id,
+    orders.purchased_at::date as date_day,
+    items.price,
+    items.freight_value
+from {{ ref('stg_order_items') }} as items
+join {{ ref('stg_orders') }} as orders using (order_id)
+left join {{ ref('stg_customers') }} as customers using (customer_id)

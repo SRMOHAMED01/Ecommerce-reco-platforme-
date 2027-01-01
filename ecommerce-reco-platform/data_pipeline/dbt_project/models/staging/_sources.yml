@@ -1,20 +1,10 @@
-# =====================================================================
-# FICHIER : staging/_sources.yml -- declare les 5 tables raw
-# =====================================================================
-#
-# CE QUE TU DOIS ECRIRE
-# ------------------------
-# sources:
-#   - name: raw
-#     schema: raw
-#     tables:
-#       - name: orders
-#       - name: order_items
-#       - name: products
-#       - name: customers
-#       - name: reviews
-#
-# RELATION : ces tables sont ecrites par ingestion/load_ecommerce_raw.py,
-# lues par tous les fichiers stg_*.sql de ce dossier via {{ source('raw', 'nom') }}.
-
-# Ecris le YAML complet ici.
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: orders
+      - name: order_items
+      - name: products
+      - name: customers
+      - name: reviews
