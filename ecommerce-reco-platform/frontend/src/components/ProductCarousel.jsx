@@ -1,19 +1,32 @@
-/*
-=====================================================================
-FICHIER : ProductCarousel.jsx
-=====================================================================
-RELATION : appelle GET /api/recommendations/{userId} (recommendations.py)
-ou GET /api/products (products.py, pour une liste generale/tendances).
+import React from "react"
+import { Link } from "react-router-dom"
 
-Props : { title: string, products: Array<{product_id, category_name}>, isColdStart?: boolean }
+const currency = new Intl.NumberFormat(undefined, { style: "currency", currency: "BRL" })
 
-1. Titre de section (si isColdStart, affiche "Nos tendances" plutot que
-   "Recommande pour vous" -- voir la logique is_cold_start qui remonte
-   depuis ml/recommendation/serve.py jusqu'ici)
-2. Rangee horizontale scrollable (overflow-x-auto, flex, gap)
-3. Chaque carte cliquable -> navigate(`/product/${productId}`)
-4. Placeholder visuel si pas d'image (pas de stockage S3 dans cette
-   version simplifiee du projet)
-*/
+export function productName(product) {
+  const id = product.product_id
+  if (!/^[a-z]+(-[a-z]+)+$/.test(id)) return product.category_name.replaceAll("_", " ") + " · " + id.slice(0, 8)
+  return id.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ")
+}
 
-// Ecris ton code ici.
+export function priceLabel(price) {
+  return price == null ? "Price unavailable" : currency.format(Number(price))
+}
+
+export default function ProductCarousel({ products }) {
+  if (!products.length) return <p className="notice">No products are available.</p>
+  return (
+    <ul className="product-grid">
+      {products.map(product => (
+        <li key={product.product_id} className="product">
+          <span className="category">{product.category_name.replaceAll("_", " ")}</span>
+          <h3><Link to={"/products/" + encodeURIComponent(product.product_id)}>{productName(product)}</Link></h3>
+          <div className="product-meta">
+            <strong>{priceLabel(product.typical_price)}</strong>
+            <span>{product.reason || (product.units_sold + " units sold")}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}

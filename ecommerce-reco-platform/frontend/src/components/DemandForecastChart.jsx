@@ -1,15 +1,21 @@
-/*
-=====================================================================
-FICHIER : DemandForecastChart.jsx
-=====================================================================
-RELATION : appelle GET /api/forecast/{productId} (forecast.py).
+import React from "react"
 
-Props : { data: Array<{date, predicted_value, lower_bound, upper_bound}> }
+const dayLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
 
-Avec Recharts <ComposedChart> :
-- <Line> pour predicted_value
-- <Area> semi-transparente entre lower_bound et upper_bound (intervalle
-  de confiance Prophet -- info precieuse a visualiser)
-*/
-
-// Ecris ton code ici.
+export default function DemandForecastChart({ points }) {
+  const max = Math.max(1, ...points.map(point => point.predicted_units))
+  return (
+    <section className="panel forecast-chart" aria-labelledby="daily-forecast">
+      <h2 id="daily-forecast">Expected daily demand</h2>
+      <ol className="bars">
+        {points.map(point => (
+          <li key={point.date}>
+            <time dateTime={point.date}>{dayLabel.format(new Date(point.date))}</time>
+            <meter min="0" max={max} value={point.predicted_units} aria-label="Expected demand" />
+            <span>{point.predicted_units} units</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

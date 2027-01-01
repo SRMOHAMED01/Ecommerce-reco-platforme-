@@ -1,8 +1,16 @@
-/*
-BUT : nav simple (Accueil, Panier, Admin) + un champ "user_id de demo"
-(pas d'auth reelle dans ce projet) pour simuler differents utilisateurs
-et voir des recommandations differentes. Stocke user_id en state partage
-(Context ou props leve jusqu'a App.jsx).
-*/
+import React from "react"
+import { Link, NavLink } from "react-router-dom"
 
-// Ecris ton code ici.
+export default function Navbar() {
+  return (
+    <header className="topbar">
+      <div className="shell nav">
+        <Link to="/" className="brand">Shelf<span>Signal</span></Link>
+        <nav aria-label="Main navigation">
+          <NavLink to="/" end>Catalog</NavLink>
+          <NavLink to="/planning">Stock planner</NavLink>
+        </nav>
+      </div>
+    </header>
+  )
+}
