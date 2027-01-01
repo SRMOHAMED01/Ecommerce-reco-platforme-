@@ -1,15 +1,21 @@
-"""
-FICHIER : tests/test_dbt.py -- verifie que dbt tourne et que fact_interactions
-est bien peuplee.
+import duckdb
+import pytest
 
-CE QUE TU DOIS ECRIRE
-------------------------
-1. test_dbt_run_succeeds() : subprocess.run(["dbt","run"], cwd="data_pipeline/dbt_project"), assert code==0
-2. test_dbt_tests_pass() : idem avec ["dbt","test"]
-3. test_fact_interactions_not_empty() : requete DuckDB directe apres dbt run,
-   verifie que fact_interactions a des lignes et que user_id/item_id ne sont jamais nulls
+from data_pipeline.build_warehouse import build_warehouse
 
-COMMANDE : pytest tests/test_dbt.py -v
-"""
 
-# Ecris tes tests ici.
+def test_mart_grains_and_metadata(demo_warehouse):
+    with duckdb.connect(str(demo_warehouse), read_only=True) as connection:
+        assert connection.execute("select dataset from raw.build_metadata").fetchone() == ("demo",)
+        total, distinct_lines = connection.execute(
+            "select count(*), count(distinct (order_id, order_item_id)) from analytics.fact_sales"
+        ).fetchone()
+        assert total == distinct_lines > 0
+        assert connection.execute("select sum(daily_units_sold) from analytics.int_product_sales_daily").fetchone() == (total,)
+
+
+def test_missing_csv_keeps_previously_published_warehouse(demo_warehouse, tmp_path):
+    with pytest.raises(FileNotFoundError, match="Missing Olist CSVs"):
+        build_warehouse(demo_warehouse, tmp_path)
+    with duckdb.connect(str(demo_warehouse), read_only=True) as connection:
+        assert connection.execute("select count(*) from analytics.dim_product").fetchone() == (9,)

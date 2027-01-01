@@ -1,18 +1,16 @@
-"""
-FICHIER : tests/test_recommendation.py
+def test_profile_changes_ranking_and_explains_reason(client):
+    stationery = client.get("/api/recommendations?user_id=demo-1&n=3").json()
+    carry = client.get("/api/recommendations?user_id=demo-2&n=3").json()
+    assert stationery["method"] == carry["method"] == "category_affinity"
+    assert {product["category_name"] for product in stationery["products"]} == {"Stationery"}
+    assert {product["category_name"] for product in carry["products"]} == {"Everyday Carry"}
+    assert all(product["reason"] == "From a category you buy" for product in carry["products"])
 
-CE QUE TU DOIS ECRIRE
-------------------------
-1. test_build_interaction_matrix_shape() : DataFrame fictif -> verifie
-   les dimensions de la matrice retournee par build_interaction_matrix()
-2. test_split_train_test_temporal_no_leakage() : verifie max(train.ts) <= min(test.ts)
-3. test_get_recommendations_cold_start() : mock un bundle, user_id absent
-   des categories -> verifie que get_recommendations() retourne le
-   fallback (is_cold_start=True), pas une exception
-4. test_get_recommendations_known_user() : verifie que la longueur de la
-   liste retournee correspond a n
 
-COMMANDE : pytest tests/test_recommendation.py -v
-"""
-
-# Ecris tes tests ici.
+def test_unknown_profile_matches_catalog_popularity(client):
+    recommendations = client.get("/api/recommendations?user_id=unknown&n=3").json()
+    catalog = client.get("/api/products?limit=3").json()
+    assert recommendations["is_cold_start"]
+    assert [product["product_id"] for product in recommendations["products"]] == [
+        product["product_id"] for product in catalog
+    ]
